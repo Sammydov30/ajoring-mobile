@@ -4,11 +4,14 @@ import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } fro
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { Alert, Button, Field, Input, colors } from "@/components/ui";
+import { type ThemeColors } from "@/lib/theme";
+import { Alert, Button, Field, Input, useThemedStyles } from "@/components/ui";
+import { BrandMark } from "@/components/BrandMark";
 
 export default function Login() {
   const router = useRouter();
   const { login, register } = useAuth();
+  const styles = useThemedStyles(makeStyles);
 
   const [mode, setMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
@@ -47,7 +50,9 @@ export default function Login() {
         style={styles.container}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        <Text style={styles.title}>AjoRing</Text>
+        <View style={{ alignItems: "center", marginBottom: 8 }}>
+          <BrandMark />
+        </View>
         <Text style={styles.subtitle}>
           {mode === "login" ? "Sign in to your account" : "Create a member account"}
         </Text>
@@ -99,11 +104,11 @@ export default function Login() {
   );
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
-  container: { flex: 1, justifyContent: "center", padding: 24, gap: 14 },
-  title: { fontSize: 34, fontWeight: "800", textAlign: "center", color: colors.brand },
-  subtitle: { textAlign: "center", color: colors.muted, marginBottom: 4 },
-  forgot: { color: colors.brand, fontWeight: "600", textAlign: "right" },
-  toggle: { textAlign: "center", color: colors.brand, marginTop: 4, fontWeight: "600" },
-});
+const makeStyles = (c: ThemeColors) =>
+  StyleSheet.create({
+    safe: { flex: 1, backgroundColor: c.bg },
+    container: { flex: 1, justifyContent: "center", padding: 24, gap: 14 },
+    subtitle: { textAlign: "center", color: c.muted, marginBottom: 4, fontFamily: "PlusJakarta" },
+    forgot: { color: c.brandText, fontWeight: "600", textAlign: "right", fontFamily: "PlusJakartaBold" },
+    toggle: { textAlign: "center", color: c.brandText, marginTop: 4, fontWeight: "600", fontFamily: "PlusJakartaBold" },
+  });

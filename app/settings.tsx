@@ -2,11 +2,13 @@ import { useState } from "react";
 import { Text } from "react-native";
 import { ApiError, authApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { useTheme } from "@/lib/theme";
 import { GuardedScreen } from "@/components/Screen";
-import { Alert, Button, Card, Field, Input, Row, colors } from "@/components/ui";
+import { Alert, Button, Card, Field, Input, Row, FONT_BOLD } from "@/components/ui";
 
 export default function Settings() {
   const { user, authFetch } = useAuth();
+  const { colors } = useTheme();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -45,14 +47,14 @@ export default function Settings() {
   return (
     <GuardedScreen title="Settings">
       <Card>
-        <Text style={{ fontSize: 16, fontWeight: "700", color: colors.text, marginBottom: 8 }}>Account</Text>
+        <Text style={{ fontSize: 16, fontWeight: "700", color: colors.text, marginBottom: 8, fontFamily: FONT_BOLD }}>Account</Text>
         <Row label="Email" value={user?.email ?? "—"} />
         <Row label="Phone" value={user?.phone ?? "—"} />
         <Row label="Roles" value={user?.roles.join(", ") ?? "—"} />
       </Card>
 
       <Card style={{ gap: 14 }}>
-        <Text style={{ fontSize: 16, fontWeight: "700", color: colors.text }}>Change password</Text>
+        <Text style={{ fontSize: 16, fontWeight: "700", color: colors.text, fontFamily: FONT_BOLD }}>Change password</Text>
         {error ? <Alert tone="error">{error}</Alert> : null}
         {ok ? <Alert tone="success">{ok}</Alert> : null}
         <Field label="Current password" error={fields.currentPassword}>

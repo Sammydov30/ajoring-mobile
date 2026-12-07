@@ -1,7 +1,8 @@
 // Shared React Native UI primitives so every screen reads as one system and no
-// styling is repeated. Brand teal matches the web/admin apps and the emails.
+// styling is repeated. All colours come from the theme (useTheme), so every
+// component works in light and dark. Brand teal matches the web/admin apps.
 
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -11,18 +12,11 @@ import {
   type TextInputProps,
   View,
 } from "react-native";
+import type { LucideIcon } from "lucide-react-native";
+import { useTheme, type ThemeColors } from "@/lib/theme";
 
-export const colors = {
-  brand: "#0f766e",
-  brandDark: "#115e59",
-  bg: "#f8fafc",
-  card: "#ffffff",
-  border: "#e2e8f0",
-  inputBorder: "#cbd5e1",
-  text: "#0f172a",
-  muted: "#64748b",
-  danger: "#b91c1c",
-};
+export const FONT = "PlusJakarta";
+export const FONT_BOLD = "PlusJakartaBold";
 
 export function Button({
   title,
@@ -30,38 +24,39 @@ export function Button({
   variant = "primary",
   loading = false,
   disabled = false,
+  icon: Icon,
 }: {
   title: string;
   onPress: () => void;
   variant?: "primary" | "secondary" | "danger";
   loading?: boolean;
   disabled?: boolean;
+  icon?: LucideIcon;
 }) {
+  const { colors } = useTheme();
   const isPrimary = variant === "primary";
   const isDanger = variant === "danger";
+  const fg = isPrimary ? colors.onBrand : isDanger ? colors.danger : colors.text;
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled || loading}
-      style={[
-        s.button,
+      style={({ pressed }) => [
+        styles.button,
         isPrimary && { backgroundColor: colors.brand },
-        isDanger && { backgroundColor: "#fff", borderWidth: 1, borderColor: "#fecaca" },
-        variant === "secondary" && { backgroundColor: "#fff", borderWidth: 1, borderColor: colors.inputBorder },
+        isDanger && { backgroundColor: colors.card, borderWidth: 1, borderColor: "#fca5a5" },
+        variant === "secondary" && { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.inputBorder },
         (disabled || loading) && { opacity: 0.6 },
+        pressed && { opacity: 0.85 },
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={isPrimary ? "#fff" : colors.brand} />
+        <ActivityIndicator color={fg} />
       ) : (
-        <Text
-          style={[
-            s.buttonText,
-            isPrimary ? { color: "#fff" } : isDanger ? { color: colors.danger } : { color: colors.text },
-          ]}
-        >
-          {title}
-        </Text>
+        <View style={styles.buttonInner}>
+          {Icon ? <Icon size={18} color={fg} /> : null}
+          <Text style={[styles.buttonText, { color: fg, fontFamily: FONT_BOLD }]}>{title}</Text>
+        </View>
       )}
     </Pressable>
   );
@@ -78,87 +73,146 @@ export function Field({
   hint?: string;
   children: ReactNode;
 }) {
+  const { colors } = useTheme();
   return (
     <View style={{ gap: 6 }}>
-      <Text style={s.label}>{label}</Text>
+      <Text style={{ fontSize: 14, fontWeight: "600", color: colors.text, fontFamily: FONT_BOLD }}>
+        {label}
+      </Text>
       {children}
-      {hint && !error ? <Text style={s.hint}>{hint}</Text> : null}
-      {error ? <Text style={s.fieldError}>{error}</Text> : null}
+      {hint && !error ? <Text style={{ fontSize: 12, color: colors.muted, fontFamily: FONT }}>{hint}</Text> : null}
+      {error ? <Text style={{ fontSize: 12, color: colors.danger, fontWeight: "500", fontFamily: FONT }}>{error}</Text> : null}
     </View>
   );
 }
 
 export function Input(props: TextInputProps & { invalid?: boolean }) {
+  const { colors } = useTheme();
   const { invalid, style, ...rest } = props;
   return (
     <TextInput
-      placeholderTextColor="#94a3b8"
-      style={[s.input, invalid && { borderColor: "#f87171" }, style]}
+      placeholderTextColor={colors.muted}
+      style={[
+        {
+          borderWidth: 1,
+          borderColor: invalid ? "#f87171" : colors.inputBorder,
+          borderRadius: 12,
+          paddingHorizontal: 14,
+          paddingVertical: 12,
+          fontSize: 16,
+          color: colors.text,
+          backgroundColor: colors.card,
+          fontFamily: FONT,
+        },
+        style,
+      ]}
       {...rest}
     />
   );
 }
 
 export function Card({ children, style }: { children: ReactNode; style?: object }) {
-  return <View style={[s.card, style]}>{children}</View>;
+  const { colors } = useTheme();
+  return (
+    <View
+      style={[
+        { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: 18, padding: 16 },
+        style,
+      ]}
+    >
+      {children}
+    </View>
+  );
 }
 
 export function Alert({ tone = "info", children }: { tone?: "error" | "success" | "info"; children: ReactNode }) {
-  const toneStyle =
+  const { colors } = useTheme();
+  const tones =
     tone === "error"
-      ? { backgroundColor: "#fef2f2", color: "#991b1b" }
+      ? { bg: "rgba(239,68,68,0.12)", fg: colors.scheme === "dark" ? "#fca5a5" : "#991b1b" }
       : tone === "success"
-        ? { backgroundColor: "#ecfdf5", color: "#065f46" }
-        : { backgroundColor: "#f0fdfa", color: colors.brandDark };
+        ? { bg: "rgba(16,185,129,0.12)", fg: colors.scheme === "dark" ? "#6ee7b7" : "#065f46" }
+        : { bg: "rgba(13,148,136,0.12)", fg: colors.brandText };
   return (
-    <View style={[s.alert, { backgroundColor: toneStyle.backgroundColor }]}>
-      <Text style={{ color: toneStyle.color, fontSize: 14 }}>{children}</Text>
+    <View style={{ borderRadius: 12, padding: 12, backgroundColor: tones.bg }}>
+      <Text style={{ color: tones.fg, fontSize: 14, fontFamily: FONT }}>{children}</Text>
     </View>
   );
 }
 
 export function Badge({ value }: { value: string }) {
+  const { colors } = useTheme();
+  const dark = colors.scheme === "dark";
   const map: Record<string, { bg: string; fg: string }> = {
-    PENDING: { bg: "#fef3c7", fg: "#92400e" },
-    APPROVED: { bg: "#d1fae5", fg: "#065f46" },
-    REJECTED: { bg: "#fee2e2", fg: "#991b1b" },
-    ACTIVE: { bg: "#d1fae5", fg: "#065f46" },
+    PENDING: { bg: "rgba(245,158,11,0.18)", fg: dark ? "#fcd34d" : "#92400e" },
+    APPROVED: { bg: "rgba(16,185,129,0.18)", fg: dark ? "#6ee7b7" : "#065f46" },
+    REJECTED: { bg: "rgba(239,68,68,0.18)", fg: dark ? "#fca5a5" : "#991b1b" },
+    ACTIVE: { bg: "rgba(16,185,129,0.18)", fg: dark ? "#6ee7b7" : "#065f46" },
   };
-  const c = map[value] ?? { bg: "#e2e8f0", fg: "#334155" };
+  const c = map[value] ?? { bg: colors.surface2, fg: colors.muted };
   return (
-    <View style={[s.badge, { backgroundColor: c.bg }]}>
-      <Text style={{ color: c.fg, fontSize: 12, fontWeight: "700" }}>{value}</Text>
+    <View style={{ alignSelf: "flex-start", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: c.bg }}>
+      <Text style={{ color: c.fg, fontSize: 12, fontWeight: "700", fontFamily: FONT_BOLD }}>{value}</Text>
     </View>
   );
 }
 
 export function Row({ label, value }: { label: string; value: string }) {
+  const { colors } = useTheme();
   return (
-    <View style={s.row}>
-      <Text style={{ color: colors.muted }}>{label}</Text>
-      <Text style={{ fontWeight: "600", color: colors.text, flexShrink: 1, textAlign: "right" }}>{value}</Text>
+    <View style={styles.row}>
+      <Text style={{ color: colors.muted, fontFamily: FONT }}>{label}</Text>
+      <Text style={{ fontWeight: "600", color: colors.text, flexShrink: 1, textAlign: "right", fontFamily: FONT_BOLD }}>
+        {value}
+      </Text>
     </View>
   );
 }
 
-const s = StyleSheet.create({
-  button: { borderRadius: 10, paddingVertical: 14, alignItems: "center", justifyContent: "center" },
+/** A tinted circular chip holding a Lucide icon — used for stat tiles. */
+export function IconChip({ icon: Icon, size = 44 }: { icon: LucideIcon; size?: number }) {
+  const { colors } = useTheme();
+  return (
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: 14,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: "rgba(13,148,136,0.14)",
+      }}
+    >
+      <Icon size={size * 0.46} color={colors.brandText} />
+    </View>
+  );
+}
+
+/** Labelled statistic with an icon — the dashboard's building block. */
+export function StatTile({ icon, label, children }: { icon: LucideIcon; label: string; children: ReactNode }) {
+  const { colors } = useTheme();
+  return (
+    <Card style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
+      <IconChip icon={icon} />
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontSize: 11, fontWeight: "700", letterSpacing: 0.5, textTransform: "uppercase", color: colors.muted, fontFamily: FONT_BOLD }}>
+          {label}
+        </Text>
+        <View style={{ marginTop: 4 }}>{children}</View>
+      </View>
+    </Card>
+  );
+}
+
+/** Convenience hook for screens that build their own StyleSheet from the theme. */
+export function useThemedStyles<T extends StyleSheet.NamedStyles<T>>(factory: (c: ThemeColors) => T): T {
+  const { colors } = useTheme();
+  return useMemo(() => StyleSheet.create(factory(colors)), [colors, factory]);
+}
+
+const styles = StyleSheet.create({
+  button: { borderRadius: 12, paddingVertical: 14, alignItems: "center", justifyContent: "center" },
+  buttonInner: { flexDirection: "row", alignItems: "center", gap: 8 },
   buttonText: { fontWeight: "700", fontSize: 15 },
-  label: { fontSize: 14, fontWeight: "600", color: "#334155" },
-  hint: { fontSize: 12, color: colors.muted },
-  fieldError: { fontSize: 12, color: "#dc2626", fontWeight: "500" },
-  input: {
-    borderWidth: 1,
-    borderColor: colors.inputBorder,
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    fontSize: 16,
-    color: colors.text,
-    backgroundColor: "#fff",
-  },
-  card: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: 16, padding: 16 },
-  alert: { borderRadius: 10, padding: 12 },
-  badge: { alignSelf: "flex-start", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
   row: { flexDirection: "row", justifyContent: "space-between", gap: 12, paddingVertical: 4 },
 });

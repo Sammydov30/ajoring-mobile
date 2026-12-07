@@ -12,8 +12,9 @@ import {
 } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useMemberProfile } from "@/lib/use-member";
+import { useTheme, type ThemeColors } from "@/lib/theme";
 import { GuardedScreen } from "@/components/Screen";
-import { Alert, Button, Card, colors } from "@/components/ui";
+import { Alert, Button, Card, useThemedStyles } from "@/components/ui";
 
 const TYPE_LABELS: Record<KycDocumentType, string> = {
   NATIONAL_ID: "National ID",
@@ -31,6 +32,8 @@ function formatSize(bytes: number): string {
 
 export default function Documents() {
   const router = useRouter();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   const { authFetch } = useAuth();
   const { profile, loaded: profileLoaded } = useMemberProfile();
   const memberId = profile?.id ?? null;
@@ -157,18 +160,19 @@ export default function Documents() {
   );
 }
 
-const styles = StyleSheet.create({
-  center: { paddingVertical: 24, alignItems: "center" },
-  cardTitle: { fontSize: 16, fontWeight: "700", color: colors.text },
-  label: { fontSize: 14, fontWeight: "600", color: "#334155" },
-  hint: { fontSize: 12, color: colors.muted },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { borderWidth: 1, borderColor: colors.inputBorder, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
-  chipActive: { backgroundColor: colors.brand, borderColor: colors.brand },
-  chipText: { color: colors.text, fontSize: 13, fontWeight: "600" },
-  chipTextActive: { color: "#fff" },
-  empty: { color: colors.muted, fontSize: 14 },
-  docRow: { paddingVertical: 8, borderTopWidth: 1, borderTopColor: colors.border, gap: 2 },
-  docTitle: { fontWeight: "600", color: colors.text },
-  docMeta: { fontSize: 12, color: colors.muted },
-});
+const makeStyles = (c: ThemeColors) =>
+  StyleSheet.create({
+    center: { paddingVertical: 24, alignItems: "center" },
+    cardTitle: { fontSize: 16, fontWeight: "700", color: c.text, fontFamily: "PlusJakartaBold" },
+    label: { fontSize: 14, fontWeight: "600", color: c.text, fontFamily: "PlusJakartaBold" },
+    hint: { fontSize: 12, color: c.muted, fontFamily: "PlusJakarta" },
+    chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    chip: { borderWidth: 1, borderColor: c.inputBorder, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
+    chipActive: { backgroundColor: c.brand, borderColor: c.brand },
+    chipText: { color: c.text, fontSize: 13, fontWeight: "600", fontFamily: "PlusJakartaBold" },
+    chipTextActive: { color: c.onBrand },
+    empty: { color: c.muted, fontSize: 14, fontFamily: "PlusJakarta" },
+    docRow: { paddingVertical: 8, borderTopWidth: 1, borderTopColor: c.border, gap: 2 },
+    docTitle: { fontWeight: "600", color: c.text, fontFamily: "PlusJakartaBold" },
+    docMeta: { fontSize: 12, color: c.muted, fontFamily: "PlusJakarta" },
+  });

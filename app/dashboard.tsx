@@ -1,9 +1,11 @@
 import { useRouter } from "expo-router";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
+import { Hash, ShieldCheck, BadgeCheck, UserRound, FileText, KeyRound } from "lucide-react-native";
 import { useAuth } from "@/lib/auth";
 import { useMemberProfile } from "@/lib/use-member";
+import { useTheme } from "@/lib/theme";
 import { GuardedScreen } from "@/components/Screen";
-import { Alert, Badge, Button, Card, Row, colors } from "@/components/ui";
+import { Alert, Badge, Button, Card, StatTile, FONT_BOLD } from "@/components/ui";
 import type { MemberResponse } from "@/lib/api";
 
 function KycCallout({ profile }: { profile: MemberResponse | null }) {
@@ -22,6 +24,7 @@ function KycCallout({ profile }: { profile: MemberResponse | null }) {
 export default function Dashboard() {
   const router = useRouter();
   const { user } = useAuth();
+  const { colors } = useTheme();
   const { profile, loaded, error } = useMemberProfile();
 
   return (
@@ -29,36 +32,37 @@ export default function Dashboard() {
       {error ? <Alert tone="error">{error}</Alert> : null}
 
       {!loaded ? (
-        <View style={styles.center}>
+        <View style={{ paddingVertical: 32, alignItems: "center" }}>
           <ActivityIndicator color={colors.brand} />
         </View>
       ) : (
         <>
           <KycCallout profile={profile} />
 
-          <Card>
-            <Row label="Member no." value={profile?.memberNo ?? "—"} />
-            <Row label="Account" value={user?.status ?? "—"} />
-            <View style={styles.kycRow}>
-              <Text style={{ color: colors.muted }}>KYC status</Text>
-              {profile ? <Badge value={profile.kycStatus} /> : <Text style={{ color: "#94a3b8" }}>Not started</Text>}
-            </View>
-          </Card>
+          <StatTile icon={Hash} label="Member no.">
+            <Text style={{ fontSize: 18, fontWeight: "800", color: colors.text, fontFamily: FONT_BOLD }}>
+              {profile?.memberNo ?? "—"}
+            </Text>
+          </StatTile>
+          <StatTile icon={ShieldCheck} label="Account">
+            <Badge value={user?.status ?? "—"} />
+          </StatTile>
+          <StatTile icon={BadgeCheck} label="KYC status">
+            {profile ? <Badge value={profile.kycStatus} /> : <Text style={{ color: colors.muted }}>Not started</Text>}
+          </StatTile>
 
           <Card style={{ gap: 10 }}>
-            <Text style={styles.cardTitle}>Next steps</Text>
-            <Button title={profile ? "Edit profile" : "Set up profile"} onPress={() => router.push("/profile")} />
-            <Button title="Manage documents" variant="secondary" onPress={() => router.push("/documents")} />
-            <Button title="Settings" variant="secondary" onPress={() => router.push("/settings")} />
+            <Text style={{ fontSize: 16, fontWeight: "700", color: colors.text, fontFamily: FONT_BOLD }}>Next steps</Text>
+            <Button
+              title={profile ? "Edit profile" : "Set up profile"}
+              icon={UserRound}
+              onPress={() => router.push("/profile")}
+            />
+            <Button title="Manage documents" variant="secondary" icon={FileText} onPress={() => router.push("/documents")} />
+            <Button title="Settings" variant="secondary" icon={KeyRound} onPress={() => router.push("/settings")} />
           </Card>
         </>
       )}
     </GuardedScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  center: { paddingVertical: 32, alignItems: "center" },
-  cardTitle: { fontSize: 16, fontWeight: "700", color: colors.text },
-  kycRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 4 },
-});

@@ -3,8 +3,9 @@ import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { membersApi, type MemberProfileInput, type MemberResponse, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useMemberProfile } from "@/lib/use-member";
+import { useTheme } from "@/lib/theme";
 import { GuardedScreen } from "@/components/Screen";
-import { Alert, Badge, Button, Card, Field, Input, colors } from "@/components/ui";
+import { Alert, Badge, Button, Card, Field, Input } from "@/components/ui";
 
 function ProfileForm({
   profile,
@@ -99,6 +100,7 @@ function ProfileForm({
 }
 
 export default function Profile() {
+  const { colors } = useTheme();
   const { profile, loaded, error, setProfile } = useMemberProfile();
 
   return (

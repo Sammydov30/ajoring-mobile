@@ -1,17 +1,22 @@
 // Screen scaffolding. `Screen` is a scrollable, safe-area padded surface.
-// `GuardedScreen` additionally requires an authenticated user, redirecting to
-// /login otherwise, and renders a header with the title and a sign-out action.
+// `GuardedScreen` requires an authenticated user (redirecting to /login
+// otherwise) and renders the app chrome: a header with the brand mark, a theme
+// toggle and sign-out, plus a bottom navigation bar for the main sections.
 
-import { useRouter } from "expo-router";
+import { useRouter, usePathname } from "expo-router";
 import { useEffect, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { LayoutDashboard, UserRound, FileText, Settings, Moon, Sun, LogOut, type LucideIcon } from "lucide-react-native";
 import { useAuth } from "@/lib/auth";
-import { colors } from "@/components/ui";
+import { useTheme } from "@/lib/theme";
+import { BrandMark } from "@/components/BrandMark";
+import { FONT, FONT_BOLD } from "@/components/ui";
 
 export function Screen({ children }: { children: ReactNode }) {
+  const { colors } = useTheme();
   return (
-    <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top", "left", "right"]}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {children}
       </ScrollView>
@@ -19,9 +24,43 @@ export function Screen({ children }: { children: ReactNode }) {
   );
 }
 
+interface NavItem {
+  href: "/dashboard" | "/profile" | "/documents" | "/settings";
+  label: string;
+  icon: LucideIcon;
+}
+
+const NAV: NavItem[] = [
+  { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+  { href: "/profile", label: "Profile", icon: UserRound },
+  { href: "/documents", label: "Documents", icon: FileText },
+  { href: "/settings", label: "Settings", icon: Settings },
+];
+
+function BottomNav() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.tabbar, { backgroundColor: colors.card, borderTopColor: colors.border }]}>
+      {NAV.map(({ href, label, icon: Icon }) => {
+        const active = pathname === href;
+        const tint = active ? colors.brandText : colors.muted;
+        return (
+          <Pressable key={href} style={styles.tab} onPress={() => router.replace(href)}>
+            <Icon size={22} color={tint} />
+            <Text style={{ fontSize: 11, color: tint, fontFamily: active ? FONT_BOLD : FONT }}>{label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 export function GuardedScreen({ title, children }: { title: string; children: ReactNode }) {
   const router = useRouter();
   const { user, loading, logout } = useAuth();
+  const { colors, scheme, toggle } = useTheme();
 
   useEffect(() => {
     if (!loading && !user) router.replace("/login");
@@ -29,34 +68,45 @@ export function GuardedScreen({ title, children }: { title: string; children: Re
 
   if (loading || !user) {
     return (
-      <SafeAreaView style={[styles.safe, styles.center]}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg, justifyContent: "center", alignItems: "center" }}>
         <ActivityIndicator color={colors.brand} />
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
-      <View style={styles.header}>
-        <Text style={styles.brand}>AjoRing</Text>
-        <Pressable
-          onPress={() => void logout().then(() => router.replace("/login"))}
-          style={styles.signout}
-        >
-          <Text style={styles.signoutText}>Sign out</Text>
-        </Pressable>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={["top", "left", "right"]}>
+      <View style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.card }]}>
+        <BrandMark />
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <Pressable
+            onPress={toggle}
+            style={[styles.iconBtn, { borderColor: colors.border }]}
+            accessibilityLabel="Toggle colour theme"
+          >
+            {scheme === "dark" ? <Sun size={18} color={colors.muted} /> : <Moon size={18} color={colors.muted} />}
+          </Pressable>
+          <Pressable
+            onPress={() => void logout().then(() => router.replace("/login"))}
+            style={[styles.iconBtn, { borderColor: colors.border }]}
+            accessibilityLabel="Sign out"
+          >
+            <LogOut size={18} color={colors.muted} />
+          </Pressable>
+        </View>
       </View>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Text style={styles.title}>{title}</Text>
+        <Text style={{ fontSize: 24, fontWeight: "800", color: colors.text, fontFamily: FONT_BOLD, letterSpacing: -0.4 }}>
+          {title}
+        </Text>
         {children}
       </ScrollView>
+      <BottomNav />
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
-  center: { justifyContent: "center", alignItems: "center" },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -64,12 +114,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    backgroundColor: "#fff",
   },
-  brand: { fontSize: 18, fontWeight: "800", color: colors.brand },
-  signout: { borderWidth: 1, borderColor: colors.inputBorder, borderRadius: 8, paddingVertical: 7, paddingHorizontal: 12 },
-  signoutText: { fontWeight: "600", color: colors.text },
-  content: { padding: 20, gap: 16 },
-  title: { fontSize: 24, fontWeight: "700", color: colors.text },
+  iconBtn: { borderWidth: 1, borderRadius: 12, padding: 9 },
+  content: { padding: 20, gap: 16, paddingBottom: 32 },
+  tabbar: {
+    flexDirection: "row",
+    borderTopWidth: 1,
+    paddingTop: 8,
+    paddingBottom: 10,
+  },
+  tab: { flex: 1, alignItems: "center", gap: 3 },
 });
