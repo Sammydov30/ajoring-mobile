@@ -25,6 +25,57 @@ export interface UserResponse {
   createdAt: string;
 }
 
+export type KycStatus = "PENDING" | "APPROVED" | "REJECTED";
+
+export const KYC_DOCUMENT_TYPES = [
+  "NATIONAL_ID",
+  "PASSPORT",
+  "DRIVERS_LICENSE",
+  "UTILITY_BILL",
+  "PHOTO",
+] as const;
+export type KycDocumentType = (typeof KYC_DOCUMENT_TYPES)[number];
+
+export interface MemberResponse {
+  id: number;
+  memberNo: string;
+  userId: number;
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string | null;
+  address: string | null;
+  bvnMasked: string | null;
+  kycStatus: KycStatus;
+  rejectionReason: string | null;
+  reviewedBy: number | null;
+  reviewedAt: string | null;
+  createdAt: string;
+}
+
+export interface KycDocumentResponse {
+  id: number;
+  type: KycDocumentType;
+  originalName: string;
+  contentType: string;
+  sizeBytes: number;
+  uploadedAt: string;
+}
+
+export interface MemberProfileInput {
+  firstName: string;
+  lastName: string;
+  dateOfBirth?: string | null;
+  address?: string | null;
+  bvn?: string | null;
+}
+
+/** A file to upload, in the shape React Native's FormData expects. */
+export interface UploadFile {
+  uri: string;
+  name: string;
+  type: string;
+}
+
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -98,4 +149,65 @@ export const authApi = {
     request<void>("/auth/logout", { method: "POST", body: { refreshToken } }),
 
   me: (accessToken: string) => request<UserResponse>("/auth/me", { accessToken }),
+
+  changePassword: (accessToken: string, currentPassword: string, newPassword: string) =>
+    request<void>("/auth/change-password", {
+      method: "POST",
+      accessToken,
+      body: { currentPassword, newPassword },
+    }),
+
+  requestPasswordReset: (email: string) =>
+    request<void>("/auth/password-reset/request", { method: "POST", body: { email } }),
+
+  confirmPasswordReset: (token: string, newPassword: string) =>
+    request<void>("/auth/password-reset/confirm", {
+      method: "POST",
+      body: { token, newPassword },
+    }),
+};
+
+export const membersApi = {
+  getMyProfile: (accessToken: string) =>
+    request<MemberResponse>("/members/me", { accessToken }),
+
+  createMyProfile: (accessToken: string, input: MemberProfileInput) =>
+    request<MemberResponse>("/members", { method: "POST", accessToken, body: input }),
+
+  updateMyProfile: (accessToken: string, input: Partial<MemberProfileInput>) =>
+    request<MemberResponse>("/members/me", { method: "PATCH", accessToken, body: input }),
+};
+
+export const kycApi = {
+  list: (accessToken: string, memberId: number) =>
+    request<KycDocumentResponse[]>(`/members/${memberId}/kyc-documents`, { accessToken }),
+
+  upload: async (
+    accessToken: string,
+    memberId: number,
+    type: KycDocumentType,
+    file: UploadFile,
+  ): Promise<KycDocumentResponse> => {
+    const form = new FormData();
+    form.append("type", type);
+    // React Native accepts a {uri,name,type} object as a file part.
+    form.append("file", file as unknown as Blob);
+
+    let response: Response;
+    try {
+      response = await fetch(`${API_BASE_URL}/members/${memberId}/kyc-documents`, {
+        method: "POST",
+        headers: { Accept: "application/json", Authorization: `Bearer ${accessToken}` },
+        body: form,
+      });
+    } catch {
+      throw new ApiError(0, "NETWORK_ERROR", "Could not reach the server. Check EXPO_PUBLIC_API_BASE_URL.");
+    }
+    const text = await response.text();
+    const data = text ? JSON.parse(text) : null;
+    if (!response.ok) {
+      throw new ApiError(response.status, data?.code ?? "UNKNOWN", data?.detail ?? "Upload failed", data?.errors);
+    }
+    return data as KycDocumentResponse;
+  },
 };

@@ -1,66 +1,64 @@
 import { useRouter } from "expo-router";
-import { useEffect } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { useAuth } from "@/lib/auth";
+import { useMemberProfile } from "@/lib/use-member";
+import { GuardedScreen } from "@/components/Screen";
+import { Alert, Badge, Button, Card, Row, colors } from "@/components/ui";
+import type { MemberResponse } from "@/lib/api";
+
+function KycCallout({ profile }: { profile: MemberResponse | null }) {
+  if (!profile) return <Alert tone="info">Set up your member profile to begin KYC verification.</Alert>;
+  if (profile.kycStatus === "APPROVED") return <Alert tone="success">Your KYC is approved — your account is fully active.</Alert>;
+  if (profile.kycStatus === "REJECTED")
+    return (
+      <Alert tone="error">
+        Your KYC was rejected{profile.rejectionReason ? `: ${profile.rejectionReason}` : ""}. Update your
+        profile and documents for another review.
+      </Alert>
+    );
+  return <Alert tone="info">Your KYC is pending review. Make sure your documents are uploaded.</Alert>;
+}
 
 export default function Dashboard() {
   const router = useRouter();
-  const { user, loading, logout } = useAuth();
-
-  useEffect(() => {
-    if (!loading && !user) router.replace("/login");
-  }, [loading, user, router]);
-
-  if (!user) return null;
-
-  async function onLogout() {
-    await logout();
-    router.replace("/login");
-  }
+  const { user } = useAuth();
+  const { profile, loaded, error } = useMemberProfile();
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Dashboard</Text>
-        <Pressable onPress={onLogout} style={styles.signout}>
-          <Text style={styles.signoutText}>Sign out</Text>
-        </Pressable>
-      </View>
+    <GuardedScreen title={profile ? `Welcome, ${profile.firstName}` : "Welcome"}>
+      {error ? <Alert tone="error">{error}</Alert> : null}
 
-      <View style={styles.card}>
-        <Row label="Email" value={user.email} />
-        <Row label="Phone" value={user.phone ?? "—"} />
-        <Row label="Status" value={user.status} />
-        <Row label="Roles" value={user.roles.join(", ")} />
-      </View>
+      {!loaded ? (
+        <View style={styles.center}>
+          <ActivityIndicator color={colors.brand} />
+        </View>
+      ) : (
+        <>
+          <KycCallout profile={profile} />
 
-      <Text style={styles.note}>
-        Signed in against the AjoRing API. Accounts, transfers and loans will appear here as those
-        modules are built.
-      </Text>
-    </SafeAreaView>
-  );
-}
+          <Card>
+            <Row label="Member no." value={profile?.memberNo ?? "—"} />
+            <Row label="Account" value={user?.status ?? "—"} />
+            <View style={styles.kycRow}>
+              <Text style={{ color: colors.muted }}>KYC status</Text>
+              {profile ? <Badge value={profile.kycStatus} /> : <Text style={{ color: "#94a3b8" }}>Not started</Text>}
+            </View>
+          </Card>
 
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={styles.row}>
-      <Text style={styles.rowLabel}>{label}</Text>
-      <Text style={styles.rowValue}>{value}</Text>
-    </View>
+          <Card style={{ gap: 10 }}>
+            <Text style={styles.cardTitle}>Next steps</Text>
+            <Button title={profile ? "Edit profile" : "Set up profile"} onPress={() => router.push("/profile")} />
+            <Button title="Manage documents" variant="secondary" onPress={() => router.push("/documents")} />
+            <Button title="Settings" variant="secondary" onPress={() => router.push("/settings")} />
+          </Card>
+        </>
+      )}
+    </GuardedScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 24 },
-  header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  title: { fontSize: 24, fontWeight: "700" },
-  signout: { borderWidth: 1, borderColor: "#d1d5db", borderRadius: 8, paddingVertical: 8, paddingHorizontal: 14 },
-  signoutText: { fontWeight: "600" },
-  card: { marginTop: 24, borderWidth: 1, borderColor: "#e5e7eb", borderRadius: 12, padding: 16, gap: 10 },
-  row: { flexDirection: "row", justifyContent: "space-between" },
-  rowLabel: { color: "#6b7280" },
-  rowValue: { fontWeight: "600" },
-  note: { marginTop: 24, color: "#9ca3af" },
+  center: { paddingVertical: 32, alignItems: "center" },
+  cardTitle: { fontSize: 16, fontWeight: "700", color: colors.text },
+  kycRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 4 },
 });

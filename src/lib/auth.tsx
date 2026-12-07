@@ -15,6 +15,7 @@ interface AuthState {
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string, phone?: string) => Promise<void>;
   logout: () => Promise<void>;
+  authFetch: <T>(fn: (accessToken: string) => Promise<T>) => Promise<T>;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -68,6 +69,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void loadUser();
   }, [loadUser]);
 
+  /** Run an API call with the access token, refreshing once on 401. */
+  const authFetch = useCallback(async <T,>(fn: (accessToken: string) => Promise<T>): Promise<T> => {
+    const access = await SecureStore.getItemAsync(ACCESS_KEY);
+    if (!access) throw new ApiError(401, "UNAUTHENTICATED", "Not signed in");
+    try {
+      return await fn(access);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        const refresh = await SecureStore.getItemAsync(REFRESH_KEY);
+        if (!refresh) throw err;
+        const tokens = await authApi.refresh(refresh);
+        await storeTokens(tokens.accessToken, tokens.refreshToken);
+        return await fn(tokens.accessToken);
+      }
+      throw err;
+    }
+  }, []);
+
   const login = useCallback(async (email: string, password: string) => {
     const tokens = await authApi.login(email, password);
     await storeTokens(tokens.accessToken, tokens.refreshToken);
@@ -93,8 +112,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<AuthState>(
-    () => ({ user, loading, login, register, logout }),
-    [user, loading, login, register, logout],
+    () => ({ user, loading, login, register, logout, authFetch }),
+    [user, loading, login, register, logout, authFetch],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

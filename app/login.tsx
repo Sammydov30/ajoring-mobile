@@ -1,17 +1,10 @@
-import { useRouter } from "expo-router";
+import { Link, useRouter } from "expo-router";
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { Alert, Button, Field, Input, colors } from "@/components/ui";
 
 export default function Login() {
   const router = useRouter();
@@ -22,10 +15,12 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [phone, setPhone] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [fields, setFields] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
 
   async function onSubmit() {
     setError(null);
+    setFields({});
     setSubmitting(true);
     try {
       if (mode === "login") {
@@ -35,75 +30,80 @@ export default function Login() {
       }
       router.replace("/dashboard");
     } catch (e) {
-      setError(e instanceof ApiError ? e.detail : "Something went wrong");
+      if (e instanceof ApiError) {
+        setError(e.detail);
+        setFields(e.errors ?? {});
+      } else {
+        setError("Something went wrong");
+      }
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
-      <Text style={styles.title}>AjoRing</Text>
-      <Text style={styles.subtitle}>
-        {mode === "login" ? "Sign in to your account" : "Create a member account"}
-      </Text>
-
-      {error ? <Text style={styles.error}>{error}</Text> : null}
-
-      <TextInput
-        style={styles.input}
-        placeholder="Email"
-        autoCapitalize="none"
-        keyboardType="email-address"
-        value={email}
-        onChangeText={setEmail}
-      />
-      {mode === "register" ? (
-        <TextInput
-          style={styles.input}
-          placeholder="Phone (optional)"
-          keyboardType="phone-pad"
-          value={phone}
-          onChangeText={setPhone}
-        />
-      ) : null}
-      <TextInput
-        style={styles.input}
-        placeholder="Password"
-        secureTextEntry
-        value={password}
-        onChangeText={setPassword}
-      />
-
-      <Pressable style={styles.button} onPress={onSubmit} disabled={submitting}>
-        {submitting ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.buttonText}>
-            {mode === "login" ? "Sign in" : "Create account"}
-          </Text>
-        )}
-      </Pressable>
-
-      <Pressable onPress={() => { setMode(mode === "login" ? "register" : "login"); setError(null); }}>
-        <Text style={styles.toggle}>
-          {mode === "login" ? "New to AjoRing? Create an account" : "Already have an account? Sign in"}
+    <SafeAreaView style={styles.safe}>
+      <KeyboardAvoidingView
+        style={styles.container}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
+        <Text style={styles.title}>AjoRing</Text>
+        <Text style={styles.subtitle}>
+          {mode === "login" ? "Sign in to your account" : "Create a member account"}
         </Text>
-      </Pressable>
-    </KeyboardAvoidingView>
+
+        {error ? <Alert tone="error">{error}</Alert> : null}
+
+        <Field label="Email" error={fields.email}>
+          <Input
+            placeholder="you@example.com"
+            autoCapitalize="none"
+            keyboardType="email-address"
+            value={email}
+            onChangeText={setEmail}
+            invalid={!!fields.email}
+          />
+        </Field>
+
+        {mode === "register" ? (
+          <Field label="Phone" hint="Optional — used for SMS alerts" error={fields.phone}>
+            <Input
+              placeholder="+2348012345678"
+              keyboardType="phone-pad"
+              value={phone}
+              onChangeText={setPhone}
+              invalid={!!fields.phone}
+            />
+          </Field>
+        ) : null}
+
+        <Field label="Password" error={fields.password}>
+          <Input placeholder="••••••••" secureTextEntry value={password} onChangeText={setPassword} invalid={!!fields.password} />
+        </Field>
+
+        {mode === "login" ? (
+          <Link href="/forgot-password" style={styles.forgot}>
+            Forgot password?
+          </Link>
+        ) : null}
+
+        <Button title={mode === "login" ? "Sign in" : "Create account"} onPress={onSubmit} loading={submitting} />
+
+        <Pressable onPress={() => { setMode(mode === "login" ? "register" : "login"); setError(null); setFields({}); }}>
+          <Text style={styles.toggle}>
+            {mode === "login" ? "New to AjoRing? Create an account" : "Already have an account? Sign in"}
+          </Text>
+        </Pressable>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: "center", padding: 24, gap: 12 },
-  title: { fontSize: 32, fontWeight: "700", textAlign: "center" },
-  subtitle: { textAlign: "center", color: "#6b7280", marginBottom: 8 },
-  error: { backgroundColor: "#fef2f2", color: "#b91c1c", padding: 12, borderRadius: 8 },
-  input: { borderWidth: 1, borderColor: "#d1d5db", borderRadius: 8, padding: 12, fontSize: 16 },
-  button: { backgroundColor: "#000", borderRadius: 8, padding: 16, alignItems: "center", marginTop: 4 },
-  buttonText: { color: "#fff", fontWeight: "600", fontSize: 16 },
-  toggle: { textAlign: "center", color: "#111827", marginTop: 8, textDecorationLine: "underline" },
+  safe: { flex: 1, backgroundColor: colors.bg },
+  container: { flex: 1, justifyContent: "center", padding: 24, gap: 14 },
+  title: { fontSize: 34, fontWeight: "800", textAlign: "center", color: colors.brand },
+  subtitle: { textAlign: "center", color: colors.muted, marginBottom: 4 },
+  forgot: { color: colors.brand, fontWeight: "600", textAlign: "right" },
+  toggle: { textAlign: "center", color: colors.brand, marginTop: 4, fontWeight: "600" },
 });
