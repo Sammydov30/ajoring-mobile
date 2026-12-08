@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth";
 import { type ThemeColors } from "@/lib/theme";
 import { Alert, Button, Field, Input, PasswordInput, useThemedStyles } from "@/components/ui";
 import { BrandMark } from "@/components/BrandMark";
+import { GoogleButton } from "@/components/GoogleButton";
 
 export default function Login() {
   const router = useRouter();
@@ -93,6 +94,8 @@ export default function Login() {
         ) : null}
 
         <Button title={mode === "login" ? "Sign in" : "Create account"} onPress={onSubmit} loading={submitting} />
+
+        <GoogleButton onSuccess={() => router.replace("/dashboard")} />
 
         <Pressable onPress={() => { setMode(mode === "login" ? "register" : "login"); setError(null); setFields({}); }}>
           <Text style={styles.toggle}>
