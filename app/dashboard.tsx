@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
-import { Hash, ShieldCheck, BadgeCheck, Wallet, Landmark, Receipt, FileText } from "lucide-react-native";
+import { Hash, ShieldCheck, BadgeCheck, Wallet, Landmark, Receipt, Banknote, FileText } from "lucide-react-native";
 import { useAuth } from "@/lib/auth";
 import { useMemberProfile } from "@/lib/use-member";
 import { useTheme } from "@/lib/theme";
@@ -99,6 +99,7 @@ export default function Dashboard() {
             <Text style={{ fontSize: 16, fontWeight: "700", color: colors.text, fontFamily: FONT_BOLD }}>Quick actions</Text>
             <Button title="Accounts & transfers" icon={Wallet} onPress={() => router.push("/accounts")} />
             <Button title="Transactions" variant="secondary" icon={Receipt} onPress={() => router.push("/transactions")} />
+            <Button title="Withdrawals" variant="secondary" icon={Banknote} onPress={() => router.push("/withdrawals")} />
             <Button title="Loans" variant="secondary" icon={Landmark} onPress={() => router.push("/loans")} />
             <Button title="Manage documents" variant="secondary" icon={FileText} onPress={() => router.push("/documents")} />
           </Card>
