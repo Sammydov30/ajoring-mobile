@@ -4,7 +4,7 @@ import { ApiError, authApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
 import { GuardedScreen } from "@/components/Screen";
-import { Alert, Button, Card, Field, Input, Row, FONT_BOLD } from "@/components/ui";
+import { Alert, Button, Card, Field, PasswordInput, Row, FONT_BOLD } from "@/components/ui";
 
 export default function Settings() {
   const { user, authFetch } = useAuth();
@@ -58,13 +58,13 @@ export default function Settings() {
         {error ? <Alert tone="error">{error}</Alert> : null}
         {ok ? <Alert tone="success">{ok}</Alert> : null}
         <Field label="Current password" error={fields.currentPassword}>
-          <Input secureTextEntry value={current} onChangeText={setCurrent} invalid={!!fields.currentPassword} />
+          <PasswordInput value={current} onChangeText={setCurrent} invalid={!!fields.currentPassword} />
         </Field>
         <Field label="New password" hint="At least 8 characters" error={fields.newPassword}>
-          <Input secureTextEntry value={next} onChangeText={setNext} invalid={!!fields.newPassword} />
+          <PasswordInput value={next} onChangeText={setNext} invalid={!!fields.newPassword} />
         </Field>
         <Field label="Confirm new password" error={fields.confirm}>
-          <Input secureTextEntry value={confirm} onChangeText={setConfirm} invalid={!!fields.confirm} />
+          <PasswordInput value={confirm} onChangeText={setConfirm} invalid={!!fields.confirm} />
         </Field>
         <Button title="Update password" onPress={onSubmit} loading={submitting} />
       </Card>

@@ -2,7 +2,7 @@
 // styling is repeated. All colours come from the theme (useTheme), so every
 // component works in light and dark. Brand teal matches the web/admin apps.
 
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -12,7 +12,7 @@ import {
   type TextInputProps,
   View,
 } from "react-native";
-import { Info, CheckCircle2, AlertTriangle, AlertCircle, type LucideIcon } from "lucide-react-native";
+import { Info, CheckCircle2, AlertTriangle, AlertCircle, Eye, EyeOff, type LucideIcon } from "lucide-react-native";
 import { useTheme, type ThemeColors } from "@/lib/theme";
 
 export const FONT = "PlusJakarta";
@@ -108,6 +108,27 @@ export function Input(props: TextInputProps & { invalid?: boolean }) {
       ]}
       {...rest}
     />
+  );
+}
+
+// A password field with a show/hide toggle. Drop-in for <Input secureTextEntry />:
+// it owns the masking so callers never pass secureTextEntry themselves.
+export function PasswordInput(props: Omit<TextInputProps, "secureTextEntry"> & { invalid?: boolean }) {
+  const { colors } = useTheme();
+  const [show, setShow] = useState(false);
+  return (
+    <View style={{ position: "relative", justifyContent: "center" }}>
+      <Input {...props} secureTextEntry={!show} style={[{ paddingRight: 46 }, props.style]} />
+      <Pressable
+        onPress={() => setShow((s) => !s)}
+        hitSlop={8}
+        accessibilityRole="button"
+        accessibilityLabel={show ? "Hide password" : "Show password"}
+        style={{ position: "absolute", right: 12, padding: 4 }}
+      >
+        {show ? <EyeOff size={18} color={colors.muted} /> : <Eye size={18} color={colors.muted} />}
+      </Pressable>
+    </View>
   );
 }
 

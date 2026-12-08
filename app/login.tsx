@@ -5,7 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { type ThemeColors } from "@/lib/theme";
-import { Alert, Button, Field, Input, useThemedStyles } from "@/components/ui";
+import { Alert, Button, Field, Input, PasswordInput, useThemedStyles } from "@/components/ui";
 import { BrandMark } from "@/components/BrandMark";
 
 export default function Login() {
@@ -83,7 +83,7 @@ export default function Login() {
         ) : null}
 
         <Field label="Password" error={fields.password}>
-          <Input placeholder="••••••••" secureTextEntry value={password} onChangeText={setPassword} invalid={!!fields.password} />
+          <PasswordInput placeholder="••••••••" value={password} onChangeText={setPassword} invalid={!!fields.password} />
         </Field>
 
         {mode === "login" ? (
