@@ -196,6 +196,8 @@ export function Badge({ value }: { value: string }) {
     CANCELLED: { bg: colors.surface2, fg: colors.muted },
     PARTIAL: amber,
     PAID: green,
+    SUCCESS: green,
+    FAILED: red,
   };
   const c = map[value] ?? { bg: colors.surface2, fg: colors.muted };
   return (
