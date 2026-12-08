@@ -5,6 +5,7 @@
 import * as SecureStore from "expo-secure-store";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ApiError, authApi, type UserResponse } from "./api";
+import { registerForPush } from "./push";
 
 const ACCESS_KEY = "ajoring.accessToken";
 const REFRESH_KEY = "ajoring.refreshToken";
@@ -68,6 +69,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void loadUser();
   }, [loadUser]);
+
+  // Once signed in, register this device for push (best-effort, keyless).
+  useEffect(() => {
+    if (user) void registerForPush(authFetch);
+    // authFetch is stable; depend only on the signed-in user id.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
 
   /** Run an API call with the access token, refreshing once on 401. */
   const authFetch = useCallback(async <T,>(fn: (accessToken: string) => Promise<T>): Promise<T> => {
