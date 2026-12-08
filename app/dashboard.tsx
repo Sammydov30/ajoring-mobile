@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { ActivityIndicator, Text, View } from "react-native";
-import { Hash, ShieldCheck, BadgeCheck, UserRound, FileText, KeyRound } from "lucide-react-native";
+import { Hash, ShieldCheck, BadgeCheck, Wallet, Landmark, FileText } from "lucide-react-native";
 import { useAuth } from "@/lib/auth";
 import { useMemberProfile } from "@/lib/use-member";
 import { useTheme } from "@/lib/theme";
@@ -52,14 +52,10 @@ export default function Dashboard() {
           </StatTile>
 
           <Card style={{ gap: 10 }}>
-            <Text style={{ fontSize: 16, fontWeight: "700", color: colors.text, fontFamily: FONT_BOLD }}>Next steps</Text>
-            <Button
-              title={profile ? "Edit profile" : "Set up profile"}
-              icon={UserRound}
-              onPress={() => router.push("/profile")}
-            />
+            <Text style={{ fontSize: 16, fontWeight: "700", color: colors.text, fontFamily: FONT_BOLD }}>Quick actions</Text>
+            <Button title="Accounts & transfers" icon={Wallet} onPress={() => router.push("/accounts")} />
+            <Button title="Loans" variant="secondary" icon={Landmark} onPress={() => router.push("/loans")} />
             <Button title="Manage documents" variant="secondary" icon={FileText} onPress={() => router.push("/documents")} />
-            <Button title="Settings" variant="secondary" icon={KeyRound} onPress={() => router.push("/settings")} />
           </Card>
         </>
       )}

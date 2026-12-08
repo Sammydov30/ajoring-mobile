@@ -143,11 +143,22 @@ export function Alert({ tone = "info", children }: { tone?: "error" | "success" 
 export function Badge({ value }: { value: string }) {
   const { colors } = useTheme();
   const dark = colors.scheme === "dark";
+  const amber = { bg: "rgba(245,158,11,0.18)", fg: dark ? "#fcd34d" : "#92400e" };
+  const green = { bg: "rgba(16,185,129,0.18)", fg: dark ? "#6ee7b7" : "#065f46" };
+  const red = { bg: "rgba(239,68,68,0.18)", fg: dark ? "#fca5a5" : "#991b1b" };
+  const brand = { bg: "rgba(13,148,136,0.18)", fg: colors.brandText };
   const map: Record<string, { bg: string; fg: string }> = {
-    PENDING: { bg: "rgba(245,158,11,0.18)", fg: dark ? "#fcd34d" : "#92400e" },
-    APPROVED: { bg: "rgba(16,185,129,0.18)", fg: dark ? "#6ee7b7" : "#065f46" },
-    REJECTED: { bg: "rgba(239,68,68,0.18)", fg: dark ? "#fca5a5" : "#991b1b" },
-    ACTIVE: { bg: "rgba(16,185,129,0.18)", fg: dark ? "#6ee7b7" : "#065f46" },
+    PENDING: amber,
+    APPROVED: green,
+    REJECTED: red,
+    ACTIVE: green,
+    FROZEN: amber,
+    CLOSED: { bg: colors.surface2, fg: colors.muted },
+    APPLIED: brand,
+    DISBURSED: green,
+    CANCELLED: { bg: colors.surface2, fg: colors.muted },
+    PARTIAL: amber,
+    PAID: green,
   };
   const c = map[value] ?? { bg: colors.surface2, fg: colors.muted };
   return (

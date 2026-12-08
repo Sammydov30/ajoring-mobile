@@ -7,7 +7,7 @@ import { useRouter, usePathname } from "expo-router";
 import { useEffect, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { LayoutDashboard, UserRound, FileText, Settings, Moon, Sun, LogOut, type LucideIcon } from "lucide-react-native";
+import { LayoutDashboard, Wallet, Landmark, UserRound, Settings, Moon, Sun, LogOut, type LucideIcon } from "lucide-react-native";
 import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
 import { BrandMark } from "@/components/BrandMark";
@@ -25,15 +25,16 @@ export function Screen({ children }: { children: ReactNode }) {
 }
 
 interface NavItem {
-  href: "/dashboard" | "/profile" | "/documents" | "/settings";
+  href: "/dashboard" | "/accounts" | "/loans" | "/profile" | "/settings";
   label: string;
   icon: LucideIcon;
 }
 
 const NAV: NavItem[] = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+  { href: "/accounts", label: "Accounts", icon: Wallet },
+  { href: "/loans", label: "Loans", icon: Landmark },
   { href: "/profile", label: "Profile", icon: UserRound },
-  { href: "/documents", label: "Documents", icon: FileText },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
