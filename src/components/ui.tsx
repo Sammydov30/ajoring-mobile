@@ -127,7 +127,7 @@ export function Card({ children, style }: { children: ReactNode; style?: object 
 
 /**
  * A notification. Each tone has its own hue and icon so it reads as an alert and
- * the tones stay distinct — in particular `info` is blue, never the teal brand
+ * the tones stay distinct - in particular `info` is blue, never the teal brand
  * (which would look like "success"). Mirrors the web/admin status palette.
  */
 export function Alert({
@@ -196,7 +196,7 @@ export function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** A tinted circular chip holding a Lucide icon — used for stat tiles. */
+/** A tinted circular chip holding a Lucide icon - used for stat tiles. */
 export function IconChip({ icon: Icon, size = 44 }: { icon: LucideIcon; size?: number }) {
   const { colors } = useTheme();
   return (
@@ -215,7 +215,7 @@ export function IconChip({ icon: Icon, size = 44 }: { icon: LucideIcon; size?: n
   );
 }
 
-/** Labelled statistic with an icon — the dashboard's building block. */
+/** Labelled statistic with an icon - the dashboard's building block. */
 export function StatTile({ icon, label, children }: { icon: LucideIcon; label: string; children: ReactNode }) {
   const { colors } = useTheme();
   return (

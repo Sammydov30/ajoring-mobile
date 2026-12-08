@@ -10,7 +10,7 @@ import type { MemberResponse } from "@/lib/api";
 
 function KycCallout({ profile }: { profile: MemberResponse | null }) {
   if (!profile) return <Alert tone="info">Set up your member profile to begin KYC verification.</Alert>;
-  if (profile.kycStatus === "APPROVED") return <Alert tone="success">Your KYC is approved — your account is fully active.</Alert>;
+  if (profile.kycStatus === "APPROVED") return <Alert tone="success">Your KYC is approved - your account is fully active.</Alert>;
   if (profile.kycStatus === "REJECTED")
     return (
       <Alert tone="error">
@@ -41,11 +41,11 @@ export default function Dashboard() {
 
           <StatTile icon={Hash} label="Member no.">
             <Text style={{ fontSize: 18, fontWeight: "800", color: colors.text, fontFamily: FONT_BOLD }}>
-              {profile?.memberNo ?? "—"}
+              {profile?.memberNo ?? "-"}
             </Text>
           </StatTile>
           <StatTile icon={ShieldCheck} label="Account">
-            <Badge value={user?.status ?? "—"} />
+            <Badge value={user?.status ?? "-"} />
           </StatTile>
           <StatTile icon={BadgeCheck} label="KYC status">
             {profile ? <Badge value={profile.kycStatus} /> : <Text style={{ color: colors.muted }}>Not started</Text>}

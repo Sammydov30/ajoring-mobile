@@ -181,7 +181,7 @@ export const membersApi = {
     request<MemberResponse>("/members/me", { method: "PATCH", accessToken, body: input }),
 };
 
-// --- Accounts & ledger (milestones 3–4) ---
+// --- Accounts & ledger (milestones 3-4) ---
 
 export type AccountType = "SAVINGS" | "SHARES" | "LOAN";
 export type AccountStatus = "ACTIVE" | "FROZEN" | "CLOSED";

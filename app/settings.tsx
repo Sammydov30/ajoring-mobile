@@ -48,9 +48,9 @@ export default function Settings() {
     <GuardedScreen title="Settings">
       <Card>
         <Text style={{ fontSize: 16, fontWeight: "700", color: colors.text, marginBottom: 8, fontFamily: FONT_BOLD }}>Account</Text>
-        <Row label="Email" value={user?.email ?? "—"} />
-        <Row label="Phone" value={user?.phone ?? "—"} />
-        <Row label="Roles" value={user?.roles.join(", ") ?? "—"} />
+        <Row label="Email" value={user?.email ?? "-"} />
+        <Row label="Phone" value={user?.phone ?? "-"} />
+        <Row label="Roles" value={user?.roles.join(", ") ?? "-"} />
       </Card>
 
       <Card style={{ gap: 14 }}>

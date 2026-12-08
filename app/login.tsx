@@ -71,7 +71,7 @@ export default function Login() {
         </Field>
 
         {mode === "register" ? (
-          <Field label="Phone" hint="Optional — used for SMS alerts" error={fields.phone}>
+          <Field label="Phone" hint="Optional - used for SMS alerts" error={fields.phone}>
             <Input
               placeholder="+2348012345678"
               keyboardType="phone-pad"

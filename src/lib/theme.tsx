@@ -78,7 +78,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         const stored = await SecureStore.getItemAsync(STORAGE_KEY);
         if (active && (stored === "light" || stored === "dark")) setScheme(stored);
       } catch {
-        // ignore — keep the OS-derived default
+        // ignore - keep the OS-derived default
       }
     })();
     return () => {

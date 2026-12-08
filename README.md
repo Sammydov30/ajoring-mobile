@@ -18,7 +18,7 @@ cp .env.example .env
 ```
 
 Set `EXPO_PUBLIC_API_BASE_URL` in `.env` to reach the backend from your target
-(see the comments in `.env.example` — simulator vs emulator vs physical device).
+(see the comments in `.env.example` - simulator vs emulator vs physical device).
 
 ## Run it
 
@@ -42,9 +42,9 @@ npx expo start      # press i (iOS sim), a (Android emul), or scan the QR in Exp
 
 ## What's here
 
-- `app/` — Expo Router screens: `index` (auth gate), `login`, `dashboard`
-- `src/lib/api.ts` — typed API client (same contract as web/admin)
-- `src/lib/auth.tsx` — auth state; tokens in the device secure store (Keychain/Keystore)
+- `app/` - Expo Router screens: `index` (auth gate), `login`, `dashboard`
+- `src/lib/api.ts` - typed API client (same contract as web/admin)
+- `src/lib/auth.tsx` - auth state; tokens in the device secure store (Keychain/Keystore)
 
 ## Notes
 

@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth";
 import { useMemberProfile } from "@/lib/use-member";
 import { useTheme } from "@/lib/theme";
 import { GuardedScreen } from "@/components/Screen";
+import { ProfileNotice } from "@/components/ProfileNotice";
 import { Alert, Badge, Button, Card, Field, IconChip, Input, Row, StatTile, FONT, FONT_BOLD } from "@/components/ui";
 import { loansApi, type LoanResponse } from "@/lib/api";
 import { toFormError } from "@/lib/errors";
@@ -13,7 +14,7 @@ import { naira, shortDate } from "@/lib/format";
 export default function LoansScreen() {
   const { authFetch } = useAuth();
   const { colors } = useTheme();
-  const { profile } = useMemberProfile();
+  const { profile, loaded: profileLoaded } = useMemberProfile();
   const [loans, setLoans] = useState<LoanResponse[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -34,7 +35,10 @@ export default function LoansScreen() {
     }
   }, [fetchList]);
 
+  // Skipped until the member has a profile, so a profile-less user never sees a
+  // 404; the ProfileNotice is shown instead.
   useEffect(() => {
+    if (!profile) return;
     let active = true;
     (async () => {
       try {
@@ -52,7 +56,7 @@ export default function LoansScreen() {
     return () => {
       active = false;
     };
-  }, [fetchList]);
+  }, [fetchList, profile]);
 
   const kycApproved = profile?.kycStatus === "APPROVED";
   const active = loans.filter((l) => l.status === "DISBURSED");
@@ -61,15 +65,22 @@ export default function LoansScreen() {
   return (
     <GuardedScreen title="Loans">
       {error ? <Alert tone="error">{error}</Alert> : null}
-      {!kycApproved && profile ? (
-        <Alert tone="info">Your KYC must be approved before you can apply for a loan.</Alert>
-      ) : null}
 
-      {!loaded ? (
+      {!profileLoaded ? (
         <View style={{ paddingVertical: 32, alignItems: "center" }}>
           <ActivityIndicator color={colors.brand} />
         </View>
-      ) : (
+      ) : !profile ? (
+        <ProfileNotice action="apply for a loan" />
+      ) : !kycApproved ? (
+        <Alert tone="info">Your KYC must be approved before you can apply for a loan.</Alert>
+      ) : null}
+
+      {profile && !loaded ? (
+        <View style={{ paddingVertical: 32, alignItems: "center" }}>
+          <ActivityIndicator color={colors.brand} />
+        </View>
+      ) : profile ? (
         <>
           <StatTile icon={HandCoins} label="Total outstanding">
             <Text style={{ fontSize: 20, fontWeight: "800", color: colors.text, fontFamily: FONT_BOLD }}>
@@ -135,7 +146,7 @@ export default function LoansScreen() {
             })
           )}
         </>
-      )}
+      ) : null}
     </GuardedScreen>
   );
 }
@@ -254,7 +265,7 @@ function LoanDetail({ loanId, onChanged }: { loanId: number; onChanged: () => Pr
         <Alert tone="error">Rejected: {loan.rejectionReason}</Alert>
       ) : null}
       {loan.status === "APPLIED" ? <Alert tone="info">Awaiting review by a loan officer.</Alert> : null}
-      {loan.status === "APPROVED" ? <Alert tone="success">Approved — awaiting disbursement.</Alert> : null}
+      {loan.status === "APPROVED" ? <Alert tone="success">Approved - awaiting disbursement.</Alert> : null}
       {loan.status === "CLOSED" ? <Alert tone="success">This loan is fully repaid.</Alert> : null}
 
       {loan.schedule.length > 0 ? (

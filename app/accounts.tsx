@@ -14,6 +14,7 @@ import { useAuth } from "@/lib/auth";
 import { useMemberProfile } from "@/lib/use-member";
 import { useTheme } from "@/lib/theme";
 import { GuardedScreen } from "@/components/Screen";
+import { ProfileNotice } from "@/components/ProfileNotice";
 import { Alert, Badge, Button, Card, Field, IconChip, Input, StatTile, FONT, FONT_BOLD } from "@/components/ui";
 import {
   accountsApi,
@@ -39,7 +40,7 @@ function titled(t: string): string {
 export default function AccountsScreen() {
   const { authFetch } = useAuth();
   const { colors } = useTheme();
-  const { profile } = useMemberProfile();
+  const { profile, loaded: profileLoaded } = useMemberProfile();
   const [accounts, setAccounts] = useState<AccountResponse[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -60,7 +61,10 @@ export default function AccountsScreen() {
     }
   }, [fetchList]);
 
+  // Skipped until the member has a profile, so a profile-less user never sees a
+  // 404; the ProfileNotice is shown instead.
   useEffect(() => {
+    if (!profile) return;
     let active = true;
     (async () => {
       try {
@@ -78,7 +82,7 @@ export default function AccountsScreen() {
     return () => {
       active = false;
     };
-  }, [fetchList]);
+  }, [fetchList, profile]);
 
   const kycApproved = profile?.kycStatus === "APPROVED";
   const owned = new Set(accounts.map((a) => a.type));
@@ -89,15 +93,22 @@ export default function AccountsScreen() {
   return (
     <GuardedScreen title="Accounts">
       {error ? <Alert tone="error">{error}</Alert> : null}
-      {!kycApproved && profile ? (
-        <Alert tone="info">Your KYC must be approved before you can open an account or transact.</Alert>
-      ) : null}
 
-      {!loaded ? (
+      {!profileLoaded ? (
         <View style={{ paddingVertical: 32, alignItems: "center" }}>
           <ActivityIndicator color={colors.brand} />
         </View>
-      ) : (
+      ) : !profile ? (
+        <ProfileNotice action="open an account" />
+      ) : !kycApproved ? (
+        <Alert tone="info">Your KYC must be approved before you can open an account or transact.</Alert>
+      ) : null}
+
+      {profile && !loaded ? (
+        <View style={{ paddingVertical: 32, alignItems: "center" }}>
+          <ActivityIndicator color={colors.brand} />
+        </View>
+      ) : profile ? (
         <>
           <StatTile icon={Wallet} label="Total balance">
             <Text style={{ fontSize: 20, fontWeight: "800", color: colors.text, fontFamily: FONT_BOLD }}>
@@ -171,7 +182,7 @@ export default function AccountsScreen() {
             </>
           ) : null}
         </>
-      )}
+      ) : null}
     </GuardedScreen>
   );
 }
@@ -383,7 +394,7 @@ function StatementCard({ accountId }: { accountId: number }) {
                     fontWeight: "700",
                   }}
                 >
-                  {credit ? "+" : "−"}
+                  {credit ? "+" : "-"}
                   {naira(l.amount)}
                 </Text>
                 <Text style={{ color: colors.muted, fontFamily: FONT, fontSize: 11 }}>{naira(l.balanceAfter)}</Text>
