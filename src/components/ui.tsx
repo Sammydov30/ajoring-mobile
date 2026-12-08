@@ -12,7 +12,7 @@ import {
   type TextInputProps,
   View,
 } from "react-native";
-import type { LucideIcon } from "lucide-react-native";
+import { Info, CheckCircle2, AlertTriangle, AlertCircle, type LucideIcon } from "lucide-react-native";
 import { useTheme, type ThemeColors } from "@/lib/theme";
 
 export const FONT = "PlusJakarta";
@@ -125,17 +125,33 @@ export function Card({ children, style }: { children: ReactNode; style?: object 
   );
 }
 
-export function Alert({ tone = "info", children }: { tone?: "error" | "success" | "info"; children: ReactNode }) {
+/**
+ * A notification. Each tone has its own hue and icon so it reads as an alert and
+ * the tones stay distinct — in particular `info` is blue, never the teal brand
+ * (which would look like "success"). Mirrors the web/admin status palette.
+ */
+export function Alert({
+  tone = "info",
+  children,
+}: {
+  tone?: "error" | "success" | "info" | "warning";
+  children: ReactNode;
+}) {
   const { colors } = useTheme();
-  const tones =
-    tone === "error"
-      ? { bg: "rgba(239,68,68,0.12)", fg: colors.scheme === "dark" ? "#fca5a5" : "#991b1b" }
-      : tone === "success"
-        ? { bg: "rgba(16,185,129,0.12)", fg: colors.scheme === "dark" ? "#6ee7b7" : "#065f46" }
-        : { bg: "rgba(13,148,136,0.12)", fg: colors.brandText };
+  const dark = colors.scheme === "dark";
+  const meta = {
+    info: { bg: "rgba(59,130,246,0.14)", fg: dark ? "#93c5fd" : "#1d4ed8", Icon: Info },
+    success: { bg: "rgba(16,185,129,0.14)", fg: dark ? "#6ee7b7" : "#065f46", Icon: CheckCircle2 },
+    warning: { bg: "rgba(245,158,11,0.16)", fg: dark ? "#fcd34d" : "#92400e", Icon: AlertTriangle },
+    error: { bg: "rgba(239,68,68,0.14)", fg: dark ? "#fca5a5" : "#991b1b", Icon: AlertCircle },
+  }[tone];
+  const Icon = meta.Icon;
   return (
-    <View style={{ borderRadius: 12, padding: 12, backgroundColor: tones.bg }}>
-      <Text style={{ color: tones.fg, fontSize: 14, fontFamily: FONT }}>{children}</Text>
+    <View style={{ flexDirection: "row", gap: 10, alignItems: "flex-start", borderRadius: 12, padding: 12, backgroundColor: meta.bg }}>
+      <View style={{ marginTop: 1 }}>
+        <Icon size={18} color={meta.fg} />
+      </View>
+      <Text style={{ flex: 1, color: meta.fg, fontSize: 14, fontFamily: FONT }}>{children}</Text>
     </View>
   );
 }
@@ -146,7 +162,7 @@ export function Badge({ value }: { value: string }) {
   const amber = { bg: "rgba(245,158,11,0.18)", fg: dark ? "#fcd34d" : "#92400e" };
   const green = { bg: "rgba(16,185,129,0.18)", fg: dark ? "#6ee7b7" : "#065f46" };
   const red = { bg: "rgba(239,68,68,0.18)", fg: dark ? "#fca5a5" : "#991b1b" };
-  const brand = { bg: "rgba(13,148,136,0.18)", fg: colors.brandText };
+  const info = { bg: "rgba(59,130,246,0.18)", fg: dark ? "#93c5fd" : "#1d4ed8" };
   const map: Record<string, { bg: string; fg: string }> = {
     PENDING: amber,
     APPROVED: green,
@@ -154,7 +170,7 @@ export function Badge({ value }: { value: string }) {
     ACTIVE: green,
     FROZEN: amber,
     CLOSED: { bg: colors.surface2, fg: colors.muted },
-    APPLIED: brand,
+    APPLIED: info,
     DISBURSED: green,
     CANCELLED: { bg: colors.surface2, fg: colors.muted },
     PARTIAL: amber,
