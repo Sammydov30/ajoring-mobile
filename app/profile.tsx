@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { membersApi, type MemberProfileInput, type MemberResponse, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useMemberProfile } from "@/lib/use-member";
 import { useTheme } from "@/lib/theme";
 import { GuardedScreen } from "@/components/Screen";
-import { Alert, Badge, Button, Card, Field, Input } from "@/components/ui";
+import { Alert, Badge, Button, Card, Field, Input, FONT_BOLD } from "@/components/ui";
 
 function ProfileForm({
   profile,
@@ -112,8 +112,20 @@ export default function Profile() {
       ) : (
         <>
           {profile ? (
-            <View style={styles.badgeRow}>
-              <Badge value={profile.kycStatus} />
+            <View style={{ gap: 6 }}>
+              <View style={styles.badgeRow}>
+                <Badge value={profile.kycStatus} />
+              </View>
+              <Text style={{ color: colors.muted, fontSize: 12 }}>
+                Member no.{" "}
+                <Text style={{ color: colors.text, fontFamily: FONT_BOLD, fontWeight: "700" }}>
+                  {profile.memberNo}
+                </Text>
+                {"  ·  Ref "}
+                <Text style={{ color: colors.text, fontFamily: FONT_BOLD, fontWeight: "700" }} selectable>
+                  {profile.publicId}
+                </Text>
+              </Text>
             </View>
           ) : null}
           {error ? <Alert tone="error">{error}</Alert> : null}
