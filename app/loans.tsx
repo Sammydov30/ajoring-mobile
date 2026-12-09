@@ -7,7 +7,8 @@ import { useTheme } from "@/lib/theme";
 import { GuardedScreen } from "@/components/Screen";
 import { ProfileNotice } from "@/components/ProfileNotice";
 import { Alert, Badge, Button, Card, Field, IconChip, Input, Row, StatTile, FONT, FONT_BOLD } from "@/components/ui";
-import { loansApi, type LoanResponse } from "@/lib/api";
+import { useRouter } from "expo-router";
+import { accountsApi, loansApi, type LoanResponse } from "@/lib/api";
 import { toFormError } from "@/lib/errors";
 import { naira, shortDate } from "@/lib/format";
 
@@ -311,10 +312,34 @@ function LoanDetail({ loanId, onChanged }: { loanId: number; onChanged: () => Pr
 function RepayCard({ loanId, max, onDone }: { loanId: number; max: number; onDone: () => Promise<void> }) {
   const { authFetch } = useAuth();
   const { colors } = useTheme();
+  const router = useRouter();
   const [amount, setAmount] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [savings, setSavings] = useState<number | null>(null);
   const idemRef = useRef<string | null>(null);
+
+  const fetchSavings = useCallback(async () => {
+    const accts = await authFetch((t) => accountsApi.list(t));
+    return accts.content
+      .filter((a) => a.type === "SAVINGS")
+      .reduce((sum, a) => sum + a.balance, 0);
+  }, [authFetch]);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const bal = await fetchSavings();
+        if (active) setSavings(bal);
+      } catch {
+        // Non-blocking.
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [fetchSavings]);
 
   const submit = async () => {
     setBusy(true);
@@ -324,7 +349,8 @@ function RepayCard({ loanId, max, onDone }: { loanId: number; max: number; onDon
       await authFetch((t) => loansApi.repay(t, loanId, Number(amount), idemRef.current as string));
       idemRef.current = null;
       setAmount("");
-      await onDone();
+      const [, bal] = await Promise.all([onDone(), fetchSavings().catch(() => null)]);
+      if (bal != null) setSavings(bal);
     } catch (err) {
       setError(toFormError(err).message);
     } finally {
@@ -332,23 +358,52 @@ function RepayCard({ loanId, max, onDone }: { loanId: number; max: number; onDon
     }
   };
 
+  const entered = Number(amount);
+  const shortfall = savings != null && entered > 0 && entered > savings;
+
   return (
     <Card style={{ gap: 10, backgroundColor: colors.surface2 }}>
       <Text style={{ color: colors.text, fontFamily: FONT_BOLD, fontWeight: "700" }}>Make a repayment</Text>
       <Text style={{ color: colors.muted, fontFamily: FONT, fontSize: 12 }}>
         Paid from your savings account. Interest is cleared first, then principal.
       </Text>
+      <View
+        style={{
+          flexDirection: "row",
+          justifyContent: "space-between",
+          backgroundColor: colors.card,
+          borderRadius: 10,
+          paddingHorizontal: 12,
+          paddingVertical: 8,
+        }}
+      >
+        <Text style={{ color: colors.muted, fontFamily: FONT, fontSize: 13 }}>Savings balance</Text>
+        <Text style={{ color: colors.text, fontFamily: FONT_BOLD, fontWeight: "700", fontSize: 13 }}>
+          {savings == null ? "—" : naira(savings)}
+        </Text>
+      </View>
+      {savings === 0 ? (
+        <Alert tone="info">Your savings balance is ₦0. Add money to your savings first, then repay.</Alert>
+      ) : null}
       <Field label="Amount (₦)" hint={`Outstanding ${naira(max)}`}>
         <Input value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="0.00" />
       </Field>
+      {shortfall ? (
+        <Text style={{ color: "#d97706", fontFamily: FONT, fontSize: 12 }}>
+          That is more than your savings balance. Add money, or enter a smaller amount.
+        </Text>
+      ) : null}
       <View style={{ flexDirection: "row", gap: 10 }}>
         <View style={{ flex: 1 }}>
-          <Button title="Repay" loading={busy} onPress={() => void submit()} />
+          <Button title="Repay" loading={busy} disabled={shortfall} onPress={() => void submit()} />
         </View>
         <View style={{ flex: 1 }}>
           <Button title="Pay full" variant="secondary" onPress={() => setAmount(String(max))} />
         </View>
       </View>
+      {savings === 0 ? (
+        <Button title="Add money" variant="secondary" onPress={() => router.push("/funding")} />
+      ) : null}
       {error ? <Alert tone="error">{error}</Alert> : null}
     </Card>
   );
