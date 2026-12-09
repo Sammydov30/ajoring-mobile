@@ -8,7 +8,94 @@ import { useTheme } from "@/lib/theme";
 import { GuardedScreen } from "@/components/Screen";
 import { TransactionList } from "@/components/TransactionList";
 import { Alert, Badge, Button, Card, StatTile, FONT_BOLD } from "@/components/ui";
-import { accountsApi, type MemberResponse, type TransactionLine } from "@/lib/api";
+import { accountsApi, loansApi, type MemberResponse, type TransactionLine } from "@/lib/api";
+import { naira } from "@/lib/format";
+
+function BalanceCard({ profile }: { profile: MemberResponse | null }) {
+  const { authFetch } = useAuth();
+  const { colors } = useTheme();
+  const router = useRouter();
+  const [savings, setSavings] = useState<number | null>(null);
+  const [outstanding, setOutstanding] = useState(0);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    if (!profile) return;
+    let active = true;
+    (async () => {
+      try {
+        const [accts, loans] = await Promise.all([
+          authFetch((t) => accountsApi.list(t)),
+          authFetch((t) => loansApi.listMine(t, 0, 100)),
+        ]);
+        if (!active) return;
+        const own = accts.content
+          .filter((a) => a.type !== "LOAN")
+          .reduce((sum, a) => sum + a.balance, 0);
+        const owed = loans.content
+          .filter((l) => l.status === "DISBURSED")
+          .reduce((sum, l) => sum + l.totalOutstanding, 0);
+        setSavings(own);
+        setOutstanding(owed);
+      } catch {
+        // Hero widget stays quiet on error.
+      } finally {
+        if (active) setLoaded(true);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [authFetch, profile]);
+
+  if (!profile) return null;
+
+  return (
+    <Pressable onPress={() => router.push("/accounts")}>
+      <View style={{ backgroundColor: colors.brand, borderRadius: 16, padding: 20, gap: 4 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <Text style={{ color: colors.onBrand, opacity: 0.85, fontSize: 13, fontWeight: "600" }}>
+            Total balance
+          </Text>
+          <Wallet color={colors.onBrand} size={18} />
+        </View>
+        {!loaded ? (
+          <ActivityIndicator color={colors.onBrand} style={{ alignSelf: "flex-start", marginVertical: 6 }} />
+        ) : (
+          <Text style={{ color: colors.onBrand, fontSize: 30, fontWeight: "800", fontFamily: FONT_BOLD }}>
+            {naira(savings ?? 0)}
+          </Text>
+        )}
+        <Text style={{ color: colors.onBrand, opacity: 0.75, fontSize: 12 }}>
+          Savings &amp; shares across your accounts
+        </Text>
+        {loaded && outstanding > 0 ? (
+          <View
+            style={{
+              marginTop: 12,
+              paddingTop: 12,
+              borderTopWidth: 1,
+              borderTopColor: "rgba(255,255,255,0.25)",
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <Landmark color={colors.onBrand} size={16} />
+              <Text style={{ color: colors.onBrand, opacity: 0.9, fontSize: 13, fontWeight: "600" }}>
+                Outstanding loan
+              </Text>
+            </View>
+            <Text style={{ color: colors.onBrand, fontSize: 17, fontWeight: "800", fontFamily: FONT_BOLD }}>
+              {naira(outstanding)}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+    </Pressable>
+  );
+}
 
 function RecentActivity({ profile }: { profile: MemberResponse | null }) {
   const { authFetch } = useAuth();
@@ -82,6 +169,8 @@ export default function Dashboard() {
       ) : (
         <>
           <KycCallout profile={profile} />
+
+          <BalanceCard profile={profile} />
 
           <StatTile icon={Hash} label="Member no.">
             <Text style={{ fontSize: 18, fontWeight: "800", color: colors.text, fontFamily: FONT_BOLD }}>
