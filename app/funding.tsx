@@ -110,7 +110,7 @@ export default function FundingScreen() {
 function FundCard({ accounts, onStarted }: { accounts: AccountResponse[]; onStarted: () => Promise<void> }) {
   const { authFetch } = useAuth();
   const { colors } = useTheme();
-  const [accountId, setAccountId] = useState<number>(accounts[0].id);
+  const [accountId, setAccountId] = useState<string>(accounts[0].publicId);
   const [amount, setAmount] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -142,11 +142,11 @@ function FundCard({ accounts, onStarted }: { accounts: AccountResponse[]; onStar
       <Field label="To account">
         <View style={{ gap: 8 }}>
           {accounts.map((a) => {
-            const sel = a.id === accountId;
+            const sel = a.publicId === accountId;
             return (
               <Pressable
                 key={a.id}
-                onPress={() => setAccountId(a.id)}
+                onPress={() => setAccountId(a.publicId)}
                 style={{
                   flexDirection: "row",
                   alignItems: "center",

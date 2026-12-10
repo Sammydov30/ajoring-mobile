@@ -36,7 +36,7 @@ export default function Documents() {
   const styles = useThemedStyles(makeStyles);
   const { authFetch } = useAuth();
   const { profile, loaded: profileLoaded } = useMemberProfile();
-  const memberId = profile?.id ?? null;
+  const memberId = profile?.publicId ?? null;
 
   const [docs, setDocs] = useState<KycDocumentResponse[]>([]);
   const [listed, setListed] = useState(false);

@@ -141,7 +141,7 @@ export default function LoansScreen() {
                       </Text>
                     </View>
                   </Pressable>
-                  {isSel ? <LoanDetail loanId={l.id} onChanged={load} /> : null}
+                  {isSel ? <LoanDetail loanId={l.publicId} onChanged={load} /> : null}
                 </Card>
               );
             })
@@ -201,7 +201,7 @@ function ApplyCard({ onDone }: { onDone: () => Promise<void> }) {
   );
 }
 
-function LoanDetail({ loanId, onChanged }: { loanId: number; onChanged: () => Promise<void> }) {
+function LoanDetail({ loanId, onChanged }: { loanId: string; onChanged: () => Promise<void> }) {
   const { authFetch } = useAuth();
   const { colors } = useTheme();
   const [loan, setLoan] = useState<LoanResponse | null>(null);
@@ -291,7 +291,7 @@ function LoanDetail({ loanId, onChanged }: { loanId: number; onChanged: () => Pr
       ) : null}
 
       {loan.status === "DISBURSED" ? (
-        <RepayCard loanId={loan.id} max={loan.totalOutstanding} onDone={afterChange} />
+        <RepayCard loanId={loan.publicId} max={loan.totalOutstanding} onDone={afterChange} />
       ) : null}
 
       {loan.status === "APPLIED" ? (
@@ -300,7 +300,7 @@ function LoanDetail({ loanId, onChanged }: { loanId: number; onChanged: () => Pr
           variant="danger"
           icon={XCircle}
           onPress={async () => {
-            await authFetch((t) => loansApi.cancel(t, loan.id));
+            await authFetch((t) => loansApi.cancel(t, loan.publicId));
             await afterChange();
           }}
         />
@@ -309,7 +309,7 @@ function LoanDetail({ loanId, onChanged }: { loanId: number; onChanged: () => Pr
   );
 }
 
-function RepayCard({ loanId, max, onDone }: { loanId: number; max: number; onDone: () => Promise<void> }) {
+function RepayCard({ loanId, max, onDone }: { loanId: string; max: number; onDone: () => Promise<void> }) {
   const { authFetch } = useAuth();
   const { colors } = useTheme();
   const router = useRouter();

@@ -176,9 +176,9 @@ export default function AccountsScreen() {
           {selected ? (
             <>
               {selected.type !== "LOAN" && selected.status === "ACTIVE" ? (
-                <TransferCard fromId={selected.id} onDone={load} />
+                <TransferCard fromId={selected.publicId} onDone={load} />
               ) : null}
-              <StatementCard accountId={selected.id} />
+              <StatementCard accountId={selected.publicId} />
             </>
           ) : null}
         </>
@@ -223,7 +223,7 @@ function OpenAccountCard({
   );
 }
 
-function TransferCard({ fromId, onDone }: { fromId: number; onDone: () => Promise<void> }) {
+function TransferCard({ fromId, onDone }: { fromId: string; onDone: () => Promise<void> }) {
   const { authFetch } = useAuth();
   const { colors } = useTheme();
   const [toAccountNo, setToAccountNo] = useState("");
@@ -294,7 +294,7 @@ function TransferCard({ fromId, onDone }: { fromId: number; onDone: () => Promis
 
 const PAGE_SIZE = 10;
 
-function StatementCard({ accountId }: { accountId: number }) {
+function StatementCard({ accountId }: { accountId: string }) {
   const { authFetch } = useAuth();
   const { colors } = useTheme();
   const [lines, setLines] = useState<StatementLine[]>([]);

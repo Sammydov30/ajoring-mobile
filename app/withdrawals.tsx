@@ -102,7 +102,7 @@ export default function WithdrawalsScreen() {
 function RequestCard({ accounts, onDone }: { accounts: AccountResponse[]; onDone: () => Promise<void> }) {
   const { authFetch } = useAuth();
   const { colors } = useTheme();
-  const [accountId, setAccountId] = useState<number>(accounts[0].id);
+  const [accountId, setAccountId] = useState<string>(accounts[0].publicId);
   const [amount, setAmount] = useState("");
   const [narration, setNarration] = useState("");
   const [busy, setBusy] = useState(false);
@@ -119,7 +119,7 @@ function RequestCard({ accounts, onDone }: { accounts: AccountResponse[]; onDone
       const r = await authFetch((t) =>
         withdrawalsApi.request(
           t,
-          { accountId, amount: Number(amount), narration: narration.trim() || null },
+          { accountPublicId: accountId, amount: Number(amount), narration: narration.trim() || null },
           idemRef.current as string,
         ),
       );
@@ -151,11 +151,11 @@ function RequestCard({ accounts, onDone }: { accounts: AccountResponse[]; onDone
       <Field label="From account">
         <View style={{ gap: 8 }}>
           {accounts.map((a) => {
-            const sel = a.id === accountId;
+            const sel = a.publicId === accountId;
             return (
               <Pressable
                 key={a.id}
-                onPress={() => setAccountId(a.id)}
+                onPress={() => setAccountId(a.publicId)}
                 style={{
                   flexDirection: "row",
                   alignItems: "center",
